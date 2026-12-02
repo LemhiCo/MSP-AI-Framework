@@ -1,94 +1,86 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=EB+Garamond:wght@400;500;600;700&display=swap');
-
+/*
+ * Lemhi design tokens. Values follow the Lemhi brand guide and the
+ * Lemhi family sites (share.lemhi.ai): parchment paper, evergreen
+ * structure, copper only for eyebrows and dividers.
+ */
 @layer base {
   :root {
-    /* Lemhi Brand — Warm parchment base */
-    --background: 40 45% 94%;
-    --foreground: 0 0% 11%;
+    /* Parchment #F7F2E8, ink #1A1F1B */
+    --background: 40 52% 94%;
+    --foreground: 135 9% 11%;
 
-    --card: 40 33% 97%;
-    --card-foreground: 0 0% 11%;
+    /* Raised surfaces sit slightly lighter than the paper */
+    --card: 42 60% 98%;
+    --card-foreground: 135 9% 11%;
+    --popover: 42 60% 98%;
+    --popover-foreground: 135 9% 11%;
 
-    --popover: 40 33% 97%;
-    --popover-foreground: 0 0% 11%;
+    /* Evergreen #295A42 */
+    --primary: 150 37% 26%;
+    --primary-foreground: 40 52% 96%;
 
-    --primary: 90 37% 20%;
-    --primary-foreground: 40 20% 96%;
+    /* Card cream #EBE6DD */
+    --secondary: 38 24% 89%;
+    --secondary-foreground: 135 9% 11%;
+    --muted: 38 24% 89%;
+    --muted-foreground: 40 5% 40%;
 
-    --secondary: 40 30% 86%;
-    --secondary-foreground: 0 0% 11%;
+    /* shadcn "accent" is a hover surface, not a brand accent */
+    --accent: 38 30% 91%;
+    --accent-foreground: 135 9% 11%;
 
-    --muted: 40 30% 86%;
-    --muted-foreground: 40 8% 46%;
-
-    --accent: 25 84% 56%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84% 60%;
+    --destructive: 8 55% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 25% 82%;
-    --input: 40 25% 82%;
-    --ring: 90 37% 20%;
+    /* Hairlines */
+    --border: 38 20% 84%;
+    --input: 38 18% 80%;
+    --ring: 150 37% 26%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    /* Status colors */
-    --status-red: 0 84% 60%;
-    --status-yellow: 40 90% 45%;
-    --status-green: 86 32% 40%;
+    /* Brand accents */
+    --copper: 23 63% 47%;          /* #C4682D: eyebrows and dividers only */
+    --surveyor: 203 42% 39%;       /* #3A6E8F */
+    --slate: 190 18% 38%;          /* #4F6B72 */
+    --evergreen-dark: 143 41% 10%; /* #0F2418 */
 
-    --accent-orange: 25 84% 56%;
-    --highlight: 46 100% 62%;
+    /* Extended greens: ordinal scales (implementation guards, stages) */
+    --green-1: 150 37% 26%;    /* #295A42 */
+    --green-2: 150 33% 36%;    /* #3E7A5C */
+    --green-3: 152 50% 36%;    /* #2E8B5F */
+    --green-4: 146 21% 53%;    /* #6F9F84 */
+    --green-5: 148 21% 69%;    /* #9FBFAE */
 
-    /* IG semantic colors */
-    --ig1: 86 32% 40%;
-    --ig2: 40 90% 45%;
-    --ig3: 0 84% 60%;
+    --status-red: 8 55% 44%;
+    --status-yellow: 45 70% 66%;
+    --status-green: 150 33% 36%;
+    --accent-orange: 23 63% 47%;
+    --highlight: 45 70% 66%;
 
-    --ig1-bg: 86 32% 93%;
-    --ig2-bg: 40 60% 93%;
-    --ig3-bg: 0 60% 95%;
+    --chart-1: 150 37% 26%;
+    --chart-2: 150 33% 36%;
+    --chart-3: 146 21% 53%;
+    --chart-4: 45 70% 66%;
+    --chart-5: 190 18% 38%;
 
-    /* Implementation Pillar accent hues (v3) */
-    --pillar-p1: 0 70% 50%;
-    --pillar-p2: 25 80% 50%;
-    --pillar-p3: 200 50% 42%;
-    --pillar-p4: 168 40% 35%;
-    --pillar-p5: 280 40% 45%;
+    --sidebar-background: 42 60% 98%;
+    --sidebar-foreground: 135 9% 11%;
+    --sidebar-primary: 150 37% 26%;
+    --sidebar-primary-foreground: 40 52% 96%;
+    --sidebar-accent: 38 30% 91%;
+    --sidebar-accent-foreground: 135 9% 11%;
+    --sidebar-border: 38 20% 84%;
+    --sidebar-ring: 150 37% 26%;
 
-    /* Content Area accent hues */
-    --ca-str: 90 37% 28%;
-    --ca-gov: 280 30% 40%;
-    --ca-tec: 168 40% 30%;
-    --ca-trd: 220 55% 50%;
-    --ca-reg: 0 55% 45%;
-    --ca-prc: 25 70% 46%;
-    --ca-dat: 340 45% 42%;
-    --ca-obs: 200 50% 36%;
-    --ca-dep: 46 60% 38%;
-    --ca-skl: 310 35% 45%;
-
-    /* Charts */
-    --chart-1: 90 37% 20%;
-    --chart-2: 86 32% 40%;
-    --chart-3: 25 84% 56%;
-    --chart-4: 46 100% 62%;
-    --chart-5: 0 84% 60%;
-
-    /* Sidebar */
-    --sidebar-background: 40 33% 95%;
-    --sidebar-foreground: 0 0% 11%;
-    --sidebar-primary: 90 37% 20%;
-    --sidebar-primary-foreground: 40 20% 96%;
-    --sidebar-accent: 40 25% 90%;
-    --sidebar-accent-foreground: 0 0% 11%;
-    --sidebar-border: 40 25% 85%;
-    --sidebar-ring: 90 37% 20%;
+    --shadow-soft: 0 1px 2px hsl(135 9% 11% / 0.04), 0 4px 16px -4px hsl(135 9% 11% / 0.06);
+    --shadow-lift: 0 2px 4px hsl(135 9% 11% / 0.04), 0 16px 40px -12px hsl(135 9% 11% / 0.18);
   }
 }
 
@@ -96,10 +88,15 @@
   * {
     @apply border-border;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    line-height: 1.65;
+    font-optical-sizing: auto;
+    line-height: 1.6;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
@@ -109,17 +106,21 @@
   p {
     text-wrap: pretty;
   }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
 }
 
-/* Topo Pattern Overlay */
+/* Topo texture: low contrast depth behind the paper */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image: url('/topo-pattern.png');
-  background-size: 800px 800px;
+  background-size: 900px 900px;
   background-repeat: repeat;
-  opacity: 0.18;
+  opacity: 0.07;
   pointer-events: none;
   z-index: 0;
 }
@@ -129,89 +130,165 @@ body::before {
   isolation: isolate;
 }
 
-@layer utilities {
-  .ig1-badge {
-    @apply text-xs font-semibold px-2 py-0.5 rounded-full;
-    background: hsl(var(--ig1-bg));
-    color: hsl(var(--ig1));
+@layer components {
+  /* Small uppercase label above a title. Copper per the brand accent rule. */
+  .eyebrow {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: hsl(var(--copper));
   }
-  .ig2-badge {
-    @apply text-xs font-semibold px-2 py-0.5 rounded-full;
-    background: hsl(var(--ig2-bg));
-    color: hsl(var(--ig2));
+  /* Quiet uppercase label for fields and groups */
+  .label-caps {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
   }
-  .ig3-badge {
-    @apply text-xs font-semibold px-2 py-0.5 rounded-full;
-    background: hsl(var(--ig3-bg));
-    color: hsl(var(--ig3));
+  .surface {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+  }
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+    min-height: 2.25rem;
+    padding: 0 1rem;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-primary-foreground hover:bg-primary/90;
+    box-shadow: 0 1px 0 hsl(0 0% 100% / 0.12) inset, 0 1px 2px hsl(150 37% 15% / 0.25);
+  }
+  .btn-secondary {
+    @apply btn border border-border bg-card text-foreground hover:bg-accent;
+  }
+  .btn-ghost {
+    @apply btn text-muted-foreground hover:bg-accent hover:text-foreground;
+  }
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-accent active:scale-95;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .field {
+    @apply w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/80 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15;
+    min-height: 2.75rem;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors;
+    min-height: 2rem;
+  }
+  .chip-off {
+    @apply chip border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground;
+  }
+  .chip-on {
+    @apply chip border-primary bg-primary text-primary-foreground;
+  }
+  .segmented {
+    @apply inline-flex rounded-full border border-border bg-secondary/60 p-1;
+  }
+  .segmented > button {
+    @apply rounded-full px-4 text-sm font-medium text-muted-foreground transition-all hover:text-foreground;
+    min-height: 2rem;
+  }
+  .segmented > button[data-active="true"] {
+    @apply bg-card text-foreground;
+    box-shadow: 0 1px 2px hsl(135 9% 11% / 0.08), 0 0 0 1px hsl(var(--border));
+  }
+  .backdrop {
+    background: hsl(143 41% 10% / 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
-    filter: blur(4px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
-
 .animate-fade-up {
-  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.animate-sheet-up {
+  animation: sheet-up 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes ticker-scroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
-
 .animate-ticker {
   animation: ticker-scroll 20s linear infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up, .animate-sheet-up, .animate-slide-in-right { animation: none; }
+}
+
+.pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+
 /* ── Markdown modal content ── */
 .md-content .md-intro {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 .md-content .md-intro p {
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
-  color: hsl(var(--foreground) / 0.75);
+  color: hsl(var(--foreground) / 0.8);
 }
 .md-content .md-section {
-  background: hsl(var(--muted) / 0.35);
-  border: 1px solid hsl(var(--border));
-  border-radius: 0.75rem;
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid hsl(var(--border));
 }
 .md-content .md-section h2 {
   font-family: 'EB Garamond', serif;
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: hsl(var(--foreground));
-  margin: 0 0 0.75rem 0;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid hsl(var(--border));
+  margin: 0 0 0.5rem 0;
 }
 .md-content .md-section h3 {
   font-family: 'EB Garamond', serif;
-  font-size: 0.875rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   color: hsl(var(--foreground));
-  margin: 1rem 0 0.375rem 0;
+  margin: 1rem 0 0.25rem 0;
 }
 .md-content .md-section p {
-  font-size: 0.8125rem;
-  line-height: 1.65;
-  color: hsl(var(--foreground) / 0.75);
-  margin: 0.25rem 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: hsl(var(--foreground) / 0.78);
+  margin: 0.375rem 0;
 }
-.md-content .md-section ul {
+.md-content .md-section ul,
+.md-content .md-intro ul {
   margin: 0.5rem 0;
   padding-left: 1.25rem;
   list-style-type: disc;
@@ -221,15 +298,13 @@ body::before {
   padding-left: 1.25rem;
   list-style-type: decimal;
 }
-.md-content .md-intro ul {
-  margin: 0.5rem 0;
-  padding-left: 1.25rem;
-  list-style-type: disc;
+.md-content li::marker {
+  color: hsl(var(--primary));
 }
 .md-content .md-section li {
-  font-size: 0.8125rem;
-  line-height: 1.65;
-  color: hsl(var(--foreground) / 0.75);
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: hsl(var(--foreground) / 0.78);
   margin: 0.25rem 0;
 }
 .md-content .md-section strong {
@@ -240,44 +315,33 @@ body::before {
   color: hsl(var(--muted-foreground));
 }
 
-/* Branded tan scrollbar for horizontal nav rails */
-.scrollbar-tan {
-  scrollbar-width: thin;
-  scrollbar-color: hsl(var(--accent-orange) / 0.55) hsl(var(--secondary) / 0.6);
-}
-.scrollbar-tan::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-.scrollbar-tan::-webkit-scrollbar-track {
-  background: hsl(var(--secondary) / 0.5);
-  border-radius: 9999px;
-}
-.scrollbar-tan::-webkit-scrollbar-thumb {
-  background: hsl(var(--accent-orange) / 0.55);
-  border-radius: 9999px;
-}
-.scrollbar-tan::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--accent-orange) / 0.8);
-}
-
-/* Branded tan scrollbar applied globally to the page */
+/* Quiet scrollbars */
+.scrollbar-tan,
 html {
   scrollbar-width: thin;
-  scrollbar-color: hsl(var(--accent-orange) / 0.55) hsl(var(--secondary) / 0.6);
+  scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: hsl(var(--secondary) / 0.5);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--accent-orange) / 0.55);
+  background: hsl(var(--foreground) / 0.16);
   border-radius: 9999px;
-  border: 2px solid hsl(var(--secondary) / 0.5);
+  border: 3px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--accent-orange) / 0.8);
+  background: hsl(var(--foreground) / 0.3);
+  border: 3px solid transparent;
+  background-clip: padding-box;
 }

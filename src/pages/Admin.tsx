@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { AlertTriangle } from "lucide-react";
-import { Search, Plus, Download, ArrowLeft, X, ChevronUp, ChevronDown, ExternalLink, RotateCcw, Check, Copy } from "lucide-react";
+import { Search, Plus, Download, ArrowLeft, X, ChevronUp, ChevronDown, ExternalLink, RotateCcw, Check, Copy, SlidersHorizontal, ClipboardCopy } from "lucide-react";
+import { caColor, igColor, igNumber } from "@/lib/palette";
 import { useControls } from "@/hooks/use-framework-data";
 import { CONTENT_AREAS, IG_LEVELS, IG_META, LIFECYCLE_TRIGGERS, getContentAreaPrefix, type Control } from "@/lib/csv-loader";
 import { Link } from "react-router-dom";
@@ -16,27 +17,6 @@ const EMPTY_CONTROL: Control = {
   detailedRequirement: "", lifecycleTrigger: "", cadence: "", primaryStakeholder: "",
   evidenceOfCompletion: "", minStatusToPass: "", minEvidenceToPass: "", failCondition: "",
   whyItMatters: "", whoCaresMost: "",
-};
-
-const CA_COLORS: Record<string, string> = {
-  STR: "340 65% 47%",
-  SKL: "0 70% 50%",
-  GOV: "25 80% 50%",
-  TEC: "200 50% 42%",
-  TRD: "168 40% 35%",
-  REG: "0 55% 45%",
-  PRC: "45 80% 45%",
-  DAT: "280 40% 45%",
-  OBS: "210 60% 50%",
-  DEP: "150 50% 40%",
-};
-
-const IG_COLORS: Record<string, { text: string; bg: string }> = {
-  IG1: { text: "0 70% 50%", bg: "0 70% 97%" },
-  IG2: { text: "25 80% 50%", bg: "25 80% 97%" },
-  IG3: { text: "200 50% 42%", bg: "200 50% 96%" },
-  IG4: { text: "168 40% 35%", bg: "168 40% 96%" },
-  IG5: { text: "280 40% 45%", bg: "280 40% 96%" },
 };
 
 function controlToCSVRow(c: Control): Record<string, string> {
@@ -71,15 +51,14 @@ function ChipFilter({ label, options, selected, onChange }: {
     onChange(next);
   };
   return (
-    <div className="flex items-center gap-1 flex-wrap">
-      <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">{label}</span>
-      {options.map((o) => (
-        <button key={o} onClick={() => toggle(o)}
-          className={`text-[10px] font-medium px-2 py-0.5 rounded-full border transition-colors ${
-            selected.has(o) ? "bg-primary text-primary-foreground border-primary"
-              : "bg-card text-muted-foreground border-border hover:border-primary/40"
-          }`}>{o}</button>
-      ))}
+    <div className="flex items-start gap-4">
+      <span className="label-caps w-28 shrink-0 pt-2">{label}</span>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {options.map((o) => (
+          <button key={o} onClick={() => toggle(o)} aria-pressed={selected.has(o)}
+            className={selected.has(o) ? "chip-on" : "chip-off"}>{o}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -93,41 +72,42 @@ function ContributePrompt({ onClose, onOpenIssue, patchComment }: { onClose: () 
     });
   };
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
-      <div className="absolute inset-0 backdrop-blur-sm bg-background/40" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-lg mx-4 bg-card border border-border rounded-xl shadow-2xl p-6 animate-fade-up" style={{ animationDuration: "400ms" }}>
-        <div className="text-center mb-4">
-          <div className="text-3xl mb-2">🤝</div>
-          <h2 className="text-xl font-serif font-semibold">Patch Too Large for URL</h2>
-          <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-            Your changes are too large to embed in the link. Copy the patch comment below and <strong>paste it at the bottom</strong> of the GitHub Issue.
-          </p>
-        </div>
-        <div className="mb-4 rounded-lg border border-border bg-muted/40 px-4 py-3 space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Steps</p>
-          <ol className="text-xs text-foreground/80 space-y-1 leading-relaxed list-decimal list-inside">
-            <li><strong>Copy</strong> the patch comment below</li>
-            <li>Click "Open GitHub Issue" to open the pre-filled issue</li>
-            <li><strong>Paste</strong> the comment at the very bottom of the issue body</li>
-            <li>Submit — maintainers will review and merge</li>
-          </ol>
-        </div>
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">MSP Patch Comment</p>
-            <button onClick={handleCopy} className="text-[10px] font-medium px-2 py-0.5 rounded border border-border hover:bg-muted transition-colors flex items-center gap-1">
-              {copied ? <><Check className="w-3 h-3" /> Copied!</> : <><Copy className="w-3 h-3" /> Copy</>}
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="patch-title">
+      <div className="absolute inset-0 backdrop" onClick={onClose} />
+      <div className="relative z-10 w-full max-w-lg bg-card border border-border rounded-2xl shadow-lift p-6 sm:p-8 animate-fade-up">
+        <span className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
+          <ClipboardCopy className="w-5 h-5" strokeWidth={1.8} />
+        </span>
+        <h2 id="patch-title" className="text-2xl font-serif font-semibold mt-4">Copy the change text</h2>
+        <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
+          Your changes are too large to put in the link. Copy the text below. Then paste it at the bottom of the GitHub issue.
+        </p>
+        <ol className="mt-5 space-y-2.5">
+          {[
+            "Copy the change text below.",
+            "Select Open GitHub issue. The issue opens with the details filled in.",
+            "Paste the text at the bottom of the issue.",
+            "Submit the issue. A maintainer will review the change.",
+          ].map((step, i) => (
+            <li key={step} className="flex items-start gap-3 text-sm leading-snug">
+              <span className="w-5 h-5 rounded-full bg-secondary text-[11px] font-semibold flex items-center justify-center shrink-0 mt-px">{i + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ol>
+        <div className="mt-5">
+          <div className="flex items-center justify-between mb-1.5">
+            <p className="label-caps">Change text</p>
+            <button onClick={handleCopy} className="btn-ghost min-h-[1.75rem] px-2.5 text-xs">
+              {copied ? <><Check className="w-3.5 h-3.5 text-primary" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
             </button>
           </div>
-          <pre className="text-[10px] bg-muted rounded-lg p-3 overflow-x-auto max-h-24 overflow-y-auto border border-border font-mono text-foreground/70 select-all whitespace-pre-wrap break-all">{patchComment}</pre>
+          <pre className="text-[11px] bg-secondary/60 rounded-xl p-3 overflow-x-auto max-h-24 overflow-y-auto border border-border font-mono text-foreground/70 select-all whitespace-pre-wrap break-all">{patchComment}</pre>
         </div>
-        <div className="space-y-2">
-          <button onClick={onOpenIssue}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:opacity-90 active:scale-[0.97]">
-            <ExternalLink className="w-4 h-4" /> Open GitHub Issue
-          </button>
-          <button onClick={onClose} className="w-full py-2 rounded-lg border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-            Maybe later
+        <div className="mt-6 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+          <button onClick={onClose} className="btn-ghost">Cancel</button>
+          <button onClick={onOpenIssue} className="btn-primary px-5">
+            <ExternalLink className="w-4 h-4" /> Open GitHub issue
           </button>
         </div>
       </div>
@@ -241,7 +221,7 @@ export default function Admin() {
     setDirty(true);
     setDragControlId(null);
     setDropTarget(null);
-    toast.success(`Moved to ${targetCaId}-${targetIg}. IDs renumbered.`);
+    toast.success(`Control moved to ${targetCaId}-${targetIg}. The control IDs changed.`);
   }, [dragControlId, allControls]);
 
   const swapOrder = useCallback((controlId: string, direction: -1 | 1) => {
@@ -435,170 +415,175 @@ export default function Admin() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading framework…</div>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background">
+        <img src="/brand/lemhi-roundel.png" alt="" className="w-12 h-12 animate-pulse" />
+        <p className="text-sm text-muted-foreground">Loading the framework…</p>
       </div>
     );
   }
 
+  const gridCols = `168px repeat(${CONTENT_AREAS.length}, minmax(0, 1fr))`;
+
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 bg-card border-b border-border px-4 py-1.5 flex items-center gap-3 shadow-sm min-w-[1200px]">
-        <Link to="/" className="text-muted-foreground hover:text-foreground transition-colors">
+      <header className="sticky top-0 z-30 h-16 bg-background/85 backdrop-blur-md border-b border-border px-8 flex items-center gap-3 min-w-[1200px]">
+        <Link to="/" className="icon-btn" aria-label="Back to the framework" title="Back to the framework">
           <ArrowLeft className="w-4 h-4" />
         </Link>
-        <h1 className="text-sm font-serif font-semibold mr-3 hidden sm:block">Admin — Controls Editor</h1>
-        <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-          <input type="text" placeholder="Search controls…" value={search} onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-md border border-input bg-background text-xs focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
+        <div className="mr-3">
+          <p className="eyebrow leading-none">Contribute</p>
+          <h1 className="text-xl font-serif font-semibold leading-tight mt-1">Edit controls</h1>
+        </div>
+        <div className="relative w-72">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input type="search" placeholder="Search controls" value={search} onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search controls"
+            className="field rounded-full pl-10 pr-4 min-h-[2.25rem]" />
         </div>
 
-        <button onClick={() => setShowFilters(v => !v)}
-          className={`text-xs font-medium px-2.5 py-1.5 rounded-md border transition-colors active:scale-95 ${
-            showFilters || activeFilterCount > 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:bg-muted"
-          }`}>
-          Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
+        <button onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters}
+          className={showFilters || activeFilterCount > 0 ? "btn-primary" : "btn-secondary"}>
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          Filters{activeFilterCount > 0 && ` · ${activeFilterCount}`}
         </button>
 
         {activeFilterCount > 0 && (
-          <button onClick={clearAllFilters} className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-0.5">
-            <X className="w-3 h-3" /> Clear
+          <button onClick={clearAllFilters} className="btn-ghost px-3">
+            <X className="w-3.5 h-3.5" /> Clear
           </button>
         )}
 
-        {dirty && (
-          <button onClick={() => { setControls(originalControls.map(c => ({ ...c }))); setDirty(false); toast.info("Reverted to original."); }}
-            className="text-xs font-medium px-2.5 py-1.5 rounded-md border border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors active:scale-95 flex items-center gap-1">
-            <RotateCcw className="w-3.5 h-3.5" /> Revert
+        <div className="ml-auto flex items-center gap-2">
+          {dirty && (
+            <button onClick={() => { setControls(originalControls.map(c => ({ ...c }))); setDirty(false); toast.info("All changes are discarded."); }}
+              className="btn-ghost text-destructive hover:text-destructive hover:bg-destructive/10">
+              <RotateCcw className="w-3.5 h-3.5" /> Discard changes
+            </button>
+          )}
+
+          <button onClick={handleNew} className="btn-secondary">
+            <Plus className="w-3.5 h-3.5" /> Add control
           </button>
-        )}
 
-        <button onClick={handleNew}
-          className="text-xs font-medium px-2.5 py-1.5 rounded-md border border-primary bg-primary text-primary-foreground hover:bg-primary/90 transition-colors active:scale-95 flex items-center gap-1">
-          <Plus className="w-3.5 h-3.5" /> New Control
-        </button>
+          <button onClick={downloadCSV} className="btn-secondary relative">
+            <Download className="w-3.5 h-3.5" />
+            {dirty ? "Download changes" : "Download CSV"}
+            {dirty && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-copper ring-2 ring-background" aria-hidden="true" />}
+          </button>
 
-        <button onClick={dirty ? openIssue : undefined}
-          disabled={!dirty}
-          className={`text-xs font-medium px-2.5 py-1.5 rounded-md border flex items-center gap-1 transition-colors active:scale-95 ${
-            dirty
-              ? "border-green-600 bg-green-600 text-white hover:bg-green-700 cursor-pointer"
-              : "border-border bg-muted text-muted-foreground cursor-not-allowed opacity-60"
-          }`}>
-          <ExternalLink className="w-3.5 h-3.5" /> Suggest Change
-        </button>
-
-        <button onClick={downloadCSV}
-          className={`text-xs font-medium px-2.5 py-1.5 rounded-md border transition-colors active:scale-95 flex items-center gap-1 ${
-            dirty ? "border-accent bg-accent text-accent-foreground animate-pulse" : "border-border bg-card hover:bg-muted"
-          }`}>
-          <Download className="w-3.5 h-3.5" />
-          {dirty ? "Save CSV ⬇" : "Download CSV"}
-        </button>
+          <button onClick={dirty ? openIssue : undefined}
+            disabled={!dirty}
+            title={dirty ? undefined : "Make a change to suggest it"}
+            className="btn-primary">
+            <ExternalLink className="w-3.5 h-3.5" /> Suggest changes
+          </button>
+        </div>
       </header>
 
       {showFilters && (
-        <div className="bg-card border-b border-border px-4 py-3 space-y-2 min-w-[1200px] shadow-sm">
+        <div className="bg-card/70 backdrop-blur border-b border-border px-8 py-4 min-w-[1200px] animate-fade-up">
           <ChipFilter label="Lifecycle" options={[...LIFECYCLE_TRIGGERS]} selected={lifecycleFilter} onChange={setLifecycleFilter} />
         </div>
       )}
 
-      <div className="min-w-[1200px]">
-        <div className="sticky top-[37px] z-20 bg-background border-b border-border grid" style={{ gridTemplateColumns: `140px repeat(${CONTENT_AREAS.length},1fr)` }}>
-          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-end" />
-          {CONTENT_AREAS.map((ca) => (
-            <div key={ca.id} className="px-2 py-1.5 border-l border-border">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: `hsl(${CA_COLORS[ca.id] || "0 0% 50%"})` }} />
-                <span className="text-xs font-bold truncate">{ca.id}</span>
-              </div>
-              <p className="text-[10px] text-muted-foreground leading-tight mt-0.5 truncate">{ca.name}</p>
+      <div className="min-w-[1200px] px-8 pt-6 pb-20">
+        <p className="text-sm text-muted-foreground mb-4 max-w-3xl">
+          Drag a control to move it, or use the arrows to change its order. Select a control to edit it. When you finish, select Suggest changes.
+        </p>
+        <div className="surface overflow-clip">
+          <div className="sticky top-16 z-20 grid bg-card/95 backdrop-blur border-b border-border" style={{ gridTemplateColumns: gridCols }}>
+            <div className="px-4 py-3 flex items-end">
+              <span className="label-caps">Guard</span>
             </div>
-          ))}
-        </div>
-
-        {IG_LEVELS.map((ig) => {
-          const meta = IG_META[ig];
-          const colors = IG_COLORS[ig] || { text: "0 0% 50%", bg: "0 0% 97%" };
-
-          return (
-            <div key={ig} className="grid border-b border-border" style={{ gridTemplateColumns: `140px repeat(${CONTENT_AREAS.length},1fr)` }}>
-              <div className="px-3 py-3 flex flex-col justify-start sticky left-0 z-10" style={{ background: `hsl(${colors.bg})` }}>
-                <span className="text-xs font-bold" style={{ color: `hsl(${colors.text})` }}>{meta?.label || ig}</span>
-                <span className="text-[9px] text-muted-foreground leading-tight mt-0.5">{meta?.sub}</span>
+            {CONTENT_AREAS.map((ca) => (
+              <div key={ca.id} className="px-3 py-3 border-l border-border min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: `hsl(${caColor(ca.id)})` }} />
+                  <span className="text-xs font-semibold tracking-wide">{ca.id}</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-tight mt-1 line-clamp-2" title={ca.name}>{ca.name}</p>
               </div>
-              {CONTENT_AREAS.map((ca) => {
-                const items = grid[ca.id]?.[ig] || [];
-                return (
-                  <div key={`${ca.id}-${ig}`}
-                    className={`border-l border-border px-1.5 py-1.5 space-y-1 transition-colors ${
-                      dropTarget?.ca === ca.id && dropTarget?.ig === ig ? "bg-primary/10" : "bg-card/50"
-                    }`}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = "move";
-                      const children = Array.from(e.currentTarget.querySelectorAll("[data-card-wrapper]"));
-                      let idx = children.length;
-                      for (let i = 0; i < children.length; i++) {
-                        const cr = children[i].getBoundingClientRect();
-                        if (e.clientY < cr.top + cr.height / 2) { idx = i; break; }
-                      }
-                      setDropTarget({ ca: ca.id, ig, index: idx });
-                    }}
-                    onDragLeave={() => setDropTarget(null)}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      handleDrop(ca.id, ig, dropTarget?.index ?? items.length);
-                    }}
-                  >
-                    {items.map((c, idx) => (
-                      <div key={c.controlId} data-card-wrapper>
-                        {dropTarget?.ca === ca.id && dropTarget?.ig === ig && dropTarget?.index === idx && (
-                          <div className="h-0.5 bg-primary rounded-full my-0.5" />
-                        )}
-                        <div className={`flex items-stretch gap-0 rounded-md border transition-all bg-card border-border hover:border-primary/40 ${
-                          dragControlId === c.controlId ? "opacity-40 scale-95" : ""
-                        }`}>
-                          <button draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.controlId); setDragControlId(c.controlId); }}
-                            onDragEnd={() => { setDragControlId(null); setDropTarget(null); }}
-                            onClick={() => { setIsNewCard(false); setActiveControl(c); }}
-                            className="flex-1 text-[11px] text-left px-1.5 py-1.5 cursor-grab min-w-0">
-                            <span className="leading-tight block">{c.safeguardTitle}</span>
-                            <div className="flex items-center gap-1 mt-0.5">
-                              <span className="text-[9px] font-mono text-muted-foreground">{c.controlId}</span>
+            ))}
+          </div>
+
+          {IG_LEVELS.map((ig) => {
+            const meta = IG_META[ig];
+            const colors = igColor(ig);
+
+            return (
+              <div key={ig} className="grid border-b border-border last:border-b-0" style={{ gridTemplateColumns: gridCols }}>
+                <div className="relative px-4 py-4 flex flex-col justify-start" style={{ background: `hsl(${colors.tint})` }}>
+                  <span className="absolute left-0 top-0 bottom-0 w-1" style={{ background: `hsl(${colors.solid})` }} />
+                  <span className="font-serif text-3xl font-semibold leading-none" style={{ color: `hsl(${colors.text})` }}>{igNumber(ig)}</span>
+                  <span className="text-[13px] font-semibold leading-tight mt-2" style={{ color: `hsl(${colors.text})` }}>{meta?.name || ig}</span>
+                  <span className="text-[11px] text-muted-foreground leading-snug mt-1">{meta?.sub}</span>
+                </div>
+                {CONTENT_AREAS.map((ca) => {
+                  const items = grid[ca.id]?.[ig] || [];
+                  const isTarget = dropTarget?.ca === ca.id && dropTarget?.ig === ig;
+                  return (
+                    <div key={`${ca.id}-${ig}`}
+                      className={`border-l border-border p-2 space-y-1.5 min-w-0 transition-colors ${isTarget ? "bg-primary/[0.07]" : ""}`}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = "move";
+                        const children = Array.from(e.currentTarget.querySelectorAll("[data-card-wrapper]"));
+                        let idx = children.length;
+                        for (let i = 0; i < children.length; i++) {
+                          const cr = children[i].getBoundingClientRect();
+                          if (e.clientY < cr.top + cr.height / 2) { idx = i; break; }
+                        }
+                        setDropTarget({ ca: ca.id, ig, index: idx });
+                      }}
+                      onDragLeave={() => setDropTarget(null)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        handleDrop(ca.id, ig, dropTarget?.index ?? items.length);
+                      }}
+                    >
+                      {items.map((c, idx) => (
+                        <div key={c.controlId} data-card-wrapper>
+                          {isTarget && dropTarget?.index === idx && (
+                            <div className="h-0.5 bg-primary rounded-full my-1" />
+                          )}
+                          <div className={`group flex items-stretch rounded-lg border bg-card border-border transition-all hover:border-primary/40 hover:shadow-soft ${
+                            dragControlId === c.controlId ? "opacity-40 scale-95" : ""
+                          }`}>
+                            <button draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.controlId); setDragControlId(c.controlId); }}
+                              onDragEnd={() => { setDragControlId(null); setDropTarget(null); }}
+                              onClick={() => { setIsNewCard(false); setActiveControl(c); }}
+                              className="flex-1 text-left px-2.5 py-2 cursor-grab active:cursor-grabbing min-w-0">
+                              <span className="text-[12px] leading-snug block text-foreground/90">{c.safeguardTitle}</span>
+                              <span className="text-[10px] font-mono text-muted-foreground block mt-1">{c.controlId}</span>
+                            </button>
+                            <div className="flex flex-col border-l border-border opacity-40 group-hover:opacity-100 transition-opacity">
+                              <button onClick={(e) => { e.stopPropagation(); swapOrder(c.controlId, -1); }} disabled={idx === 0}
+                                className="flex-1 px-1 hover:bg-accent disabled:opacity-20 rounded-tr-lg transition-colors" title="Move up" aria-label="Move up">
+                                <ChevronUp className="w-3 h-3 text-muted-foreground" />
+                              </button>
+                              <button onClick={(e) => { e.stopPropagation(); swapOrder(c.controlId, 1); }} disabled={idx === items.length - 1}
+                                className="flex-1 px-1 hover:bg-accent disabled:opacity-20 rounded-br-lg transition-colors" title="Move down" aria-label="Move down">
+                                <ChevronDown className="w-3 h-3 text-muted-foreground" />
+                              </button>
                             </div>
-                          </button>
-                          <div className="flex flex-col border-l border-border">
-                            <button onClick={(e) => { e.stopPropagation(); swapOrder(c.controlId, -1); }} disabled={idx === 0}
-                              className="flex-1 px-0.5 hover:bg-muted disabled:opacity-20 transition-colors" title="Move up">
-                              <ChevronUp className="w-3 h-3 text-muted-foreground" />
-                            </button>
-                            <button onClick={(e) => { e.stopPropagation(); swapOrder(c.controlId, 1); }} disabled={idx === items.length - 1}
-                              className="flex-1 px-0.5 hover:bg-muted disabled:opacity-20 transition-colors" title="Move down">
-                              <ChevronDown className="w-3 h-3 text-muted-foreground" />
-                            </button>
                           </div>
                         </div>
-                      </div>
-                    ))}
-                    {dropTarget?.ca === ca.id && dropTarget?.ig === ig && dropTarget?.index === items.length && (
-                      <div className="h-0.5 bg-primary rounded-full my-0.5" />
-                    )}
-                    {items.length === 0 && !dropTarget?.ca && (
-                      <div className="text-[10px] text-muted-foreground italic px-1 py-2">—</div>
-                    )}
-                    <button onClick={() => handleNewInCell(ca.id, ig)}
-                      className="w-full text-[10px] text-muted-foreground hover:text-primary py-1 flex items-center justify-center gap-0.5 rounded hover:bg-muted/50 transition-colors"
-                      title={`Add control to ${ca.id} ${ig}`}>
-                      <Plus className="w-3 h-3" /> Add
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
+                      ))}
+                      {isTarget && dropTarget?.index === items.length && (
+                        <div className="h-0.5 bg-primary rounded-full my-1" />
+                      )}
+                      <button onClick={() => handleNewInCell(ca.id, ig)}
+                        className="w-full text-[11px] text-muted-foreground hover:text-primary hover:border-primary/40 py-1.5 flex items-center justify-center gap-1 rounded-lg border border-dashed border-border transition-colors"
+                        title={`Add a control to ${ca.id} ${ig}`}>
+                        <Plus className="w-3 h-3" /> Add
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {activeControl && (

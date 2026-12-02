@@ -38,7 +38,7 @@ export default function MarkdownModal({ src, open, onClose, title, icon, cta }: 
         }
         setHtml(renderMarkdown(body));
       })
-      .catch(() => setHtml("<p>Failed to load content.</p>"));
+      .catch(() => setHtml("<p>The content did not load. Close this window and try again.</p>"));
   }, [src, open]);
 
   if (!open) return null;
@@ -47,67 +47,46 @@ export default function MarkdownModal({ src, open, onClose, title, icon, cta }: 
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={onClose}
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center sm:p-6 animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      aria-label={displayTitle}
     >
-      <div
-        className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col animate-fade-up relative overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-        style={{ animationDuration: "300ms" }}
-      >
-        {/* ── Header ── */}
-        <div className="px-6 pt-6 pb-4 border-b border-border bg-card sticky top-0 z-10">
-          <div className="flex items-start justify-between">
+      <div className="absolute inset-0 backdrop" onClick={onClose} />
+      <div className="relative bg-card sm:border sm:border-border rounded-t-3xl sm:rounded-2xl shadow-lift w-full max-w-2xl max-h-[92dvh] sm:max-h-[85vh] flex flex-col overflow-hidden animate-sheet-up sm:animate-fade-up">
+        {/* Header */}
+        <div className="px-5 sm:px-8 pt-3 sm:pt-8 pb-5 border-b border-border bg-gradient-to-br from-card to-secondary/40">
+          <div className="sm:hidden mx-auto mb-4 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
+          <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex items-center gap-2.5">
-                {icon && <span className="text-xl shrink-0">{icon}</span>}
-                <h2 className="text-xl font-serif font-semibold">{displayTitle}</h2>
-              </div>
-              {subtitle && (
-                <p className="text-xs text-muted-foreground mt-1.5 ml-[calc(1.25rem+0.625rem)]">{subtitle}</p>
-              )}
+              {icon && <p className="eyebrow mb-2">{icon}</p>}
+              <h2 className="text-[1.75rem] sm:text-3xl font-serif font-semibold leading-tight">{displayTitle}</h2>
+              {subtitle && <p className="text-sm text-muted-foreground mt-1.5">{subtitle}</p>}
             </div>
-            <button
-              onClick={onClose}
-              className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              aria-label="Close"
-            >
+            <button onClick={onClose} className="icon-btn shrink-0" aria-label="Close">
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* ── Content ── */}
+        {/* Content */}
         <div
-          className="overflow-y-auto flex-1 px-6 py-5 md-content"
+          className="overflow-y-auto flex-1 px-5 sm:px-8 py-6 md-content"
           dangerouslySetInnerHTML={{ __html: html }}
         />
 
-        {/* ── Footer ── */}
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-t border-border bg-card">
-          <button
-            onClick={onClose}
-            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-2 px-5 sm:px-8 pt-4 border-t border-border bg-card pb-safe sm:pb-4">
+          <button onClick={onClose} className="btn-ghost">
             Close
           </button>
           {cta?.to && (
-            <Link
-              to={cta.to}
-              onClick={onClose}
-              className="inline-flex items-center gap-1.5 text-sm font-medium px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
+            <Link to={cta.to} onClick={onClose} className="btn-primary px-5">
               {cta.label}
             </Link>
           )}
           {cta?.href && (
-            <a
-              href={cta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onClose}
-              className="inline-flex items-center gap-1.5 text-sm font-medium px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
+            <a href={cta.href} target="_blank" rel="noopener noreferrer" onClick={onClose} className="btn-primary px-5">
               {cta.label}
             </a>
           )}

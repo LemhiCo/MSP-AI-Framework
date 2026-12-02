@@ -1,5 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { ChevronRight, Compass, Rocket, Sparkles, Workflow, Infinity as InfinityIcon, type LucideIcon } from "lucide-react";
+import { Check, Compass, Rocket, Sparkles, Workflow, Infinity as InfinityIcon, ArrowRight, type LucideIcon } from "lucide-react";
+import { CONTENT_AREAS, IG_LEVELS } from "@/lib/csv-loader";
+import { caColor } from "@/lib/palette";
 import type { Control } from "@/lib/csv-loader";
 
 type Stage = {
@@ -210,7 +212,7 @@ const STAGE_TO_LEVEL: Record<string, 0 | 1 | 2 | 3> = {
   autopilot: 3,
 };
 
-function LevelsOfAIChip({ stageId, hue }: { stageId: string; hue: number }) {
+function LevelsOfAIChip({ stageId }: { stageId: string }) {
   const level = STAGE_TO_LEVEL[stageId] ?? 0;
   const tiers = [
     { id: 1, label: "L1", name: "Generative" },
@@ -219,36 +221,24 @@ function LevelsOfAIChip({ stageId, hue }: { stageId: string; hue: number }) {
   ];
   const activeName = tiers.find((t) => t.id === level)?.name;
   return (
-    <div className="inline-flex items-center gap-1.5 flex-shrink-0">
-      <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-muted-foreground hidden sm:inline">
-        AI level
-      </span>
-      <div className="inline-flex rounded-full border bg-background/70 p-0.5" style={{ borderColor: `hsl(${hue} 40% 80%)` }}>
+    <div className="inline-flex items-center gap-2 flex-shrink-0">
+      <span className="label-caps">AI level</span>
+      <div className="inline-flex rounded-full border border-border bg-card p-0.5">
         {tiers.map((t) => {
           const isActive = t.id === level;
           return (
             <span
               key={t.id}
-              className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full transition-colors"
-              style={{
-                background: isActive ? `hsl(${hue} 55% 40%)` : "transparent",
-                color: isActive ? "white" : `hsl(${hue} 30% 45%)`,
-                opacity: level === 0 ? 0.5 : isActive ? 1 : 0.5,
-              }}
+              className={`text-[11px] font-mono font-medium px-2 py-0.5 rounded-full transition-colors ${
+                isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground/70"
+              }`}
             >
               {t.label}
             </span>
           );
         })}
       </div>
-      {activeName && (
-        <span
-          className="text-[10px] font-mono uppercase tracking-wider hidden md:inline"
-          style={{ color: `hsl(${hue} 50% 32%)` }}
-        >
-          {activeName}
-        </span>
-      )}
+      <span className="text-xs font-medium text-primary min-w-[4.5rem]">{activeName ?? "Foundation"}</span>
     </div>
   );
 }
@@ -256,6 +246,7 @@ function LevelsOfAIChip({ stageId, hue }: { stageId: string; hue: number }) {
 export default function OverviewJourney({ controls }: { controls: Control[] }) {
   const [activeId, setActiveId] = useState<string>(STAGES[0].id);
   const active = STAGES.find((s) => s.id === activeId) ?? STAGES[0];
+  const activeIndex = STAGES.findIndex((s) => s.id === active.id);
   const railRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -275,63 +266,88 @@ export default function OverviewJourney({ controls }: { controls: Control[] }) {
       .slice(0, 6);
   }, [controls, active]);
 
-  return (
-    <div className="w-full px-3 md:px-8 py-4 md:py-8 max-w-[1400px] mx-auto">
-      {/* Intro */}
-      <div className="mb-4 md:mb-6 max-w-3xl">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">The Path</p>
-        <h2 className="font-serif text-xl md:text-3xl font-semibold mt-1.5 leading-tight">
-          From <span className="italic">first conversation</span> to <span className="italic">AI on shift</span>.
-        </h2>
-        <p className="text-xs md:text-sm text-muted-foreground mt-2 leading-relaxed">
-          Five stages, in order. Tap one to see how it splits across roles.
-        </p>
-      </div>
+  const stats = [
+    { value: controls.length, label: "Controls" },
+    { value: CONTENT_AREAS.length, label: "Content areas" },
+    { value: IG_LEVELS.length, label: "Implementation guards" },
+  ];
 
-      {/* Stage rail — horizontal scroll on mobile, grid on desktop */}
-      <div className="relative -mx-3 md:mx-0">
-        <div className="md:hidden absolute top-[22px] left-0 right-0 h-px bg-border/60" />
-        <div className="hidden md:block absolute top-[22px] left-[6%] right-[6%] h-px bg-border/60" />
-        <div ref={railRef} className="flex md:grid md:grid-cols-5 gap-1 md:gap-2 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-3 md:px-0 pb-2 scrollbar-tan scroll-smooth">
-          {STAGES.map((s) => {
+  const ActiveIcon = active.icon;
+
+  return (
+    <div className="w-full px-4 sm:px-8 max-w-6xl mx-auto">
+      {/* Intro */}
+      <section className="pt-6 sm:pt-12 pb-8 sm:pb-12 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div className="max-w-2xl">
+          <p className="eyebrow">The five stages</p>
+          <h1 className="font-serif text-[2.125rem] leading-[1.05] sm:text-5xl lg:text-[3.5rem] font-medium mt-3 tracking-tight">
+            From the first conversation to autonomous AI.
+          </h1>
+          <p className="text-[15px] sm:text-base text-muted-foreground mt-4 leading-relaxed max-w-xl">
+            Select a stage to see its outcomes, its tools, and the work for each role.
+          </p>
+        </div>
+        <dl className="grid grid-cols-3 gap-px rounded-xl overflow-hidden border border-border bg-border lg:w-[420px]">
+          {stats.map((st) => (
+            <div key={st.label} className="bg-card px-3 sm:px-4 py-3 sm:py-4">
+              <dd className="font-serif text-2xl sm:text-3xl font-semibold leading-none text-primary tabular-nums">{st.value}</dd>
+              <dt className="text-[11px] sm:text-xs text-muted-foreground mt-1.5 leading-tight">{st.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Stage rail: horizontal scroll on mobile, five columns on desktop */}
+      <div className="relative -mx-4 sm:mx-0">
+        <div className="hidden md:block absolute top-6 left-[10%] right-[10%] h-px bg-border" aria-hidden="true" />
+        <div
+          className="hidden md:block absolute top-6 left-[10%] h-px bg-primary transition-all duration-500"
+          style={{ width: `${(activeIndex / (STAGES.length - 1)) * 80}%` }}
+          aria-hidden="true"
+        />
+        <div
+          ref={railRef}
+          role="tablist"
+          aria-label="Stages"
+          className="flex md:grid md:grid-cols-5 gap-2 md:gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory px-4 md:px-0 pb-1 scrollbar-none scroll-smooth"
+        >
+          {STAGES.map((s, i) => {
             const isActive = s.id === activeId;
+            const isPast = i < activeIndex;
             const Icon = s.icon;
             return (
               <button
                 key={s.id}
                 ref={(el) => { nodeRefs.current[s.id] = el; }}
                 onClick={() => setActiveId(s.id)}
-                className="group relative flex flex-col items-center text-center pt-1 pb-2 snap-center flex-shrink-0 w-[110px] md:w-auto transition-all"
+                role="tab"
+                aria-selected={isActive}
+                className={`group relative snap-center flex-shrink-0 transition-all
+                  flex items-center gap-2.5 rounded-full border pl-1.5 pr-4 py-1.5 md:border-0 md:rounded-none md:p-0 md:flex-col md:text-center md:gap-0
+                  ${isActive ? "bg-primary border-primary md:bg-transparent" : "bg-card border-border md:bg-transparent"}`}
               >
-                <div
-                  className={`relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 ${
-                    isActive ? "shadow-md" : "group-hover:scale-105"
-                  }`}
-                  style={{
-                    background: isActive ? `hsl(${s.hue} 55% 45%)` : `hsl(${s.hue} 30% 94%)`,
-                    border: `1.5px solid hsl(${s.hue} ${isActive ? "55%" : "35%"} ${isActive ? "45%" : "75%"})`,
-                    color: isActive ? "white" : `hsl(${s.hue} 50% 32%)`,
-                  }}
+                <span
+                  className={`relative z-10 flex items-center justify-center rounded-full transition-all duration-300
+                    w-8 h-8 md:w-12 md:h-12 md:border
+                    ${isActive
+                      ? "bg-primary-foreground/15 text-primary-foreground md:bg-primary md:text-primary-foreground md:border-primary md:shadow-lift md:scale-105"
+                      : isPast
+                        ? "bg-primary/10 text-primary md:bg-card md:border-primary/50"
+                        : "bg-secondary text-muted-foreground md:bg-card md:border-border group-hover:text-foreground group-hover:border-foreground/30"}`}
                 >
-                  <Icon className="w-5 h-5" strokeWidth={1.7} />
-                </div>
-                <div className="mt-2 flex items-center gap-1">
-                  <span className="text-[9px] font-mono text-muted-foreground">{s.number}</span>
-                  <h3
-                    className={`font-serif text-[12px] md:text-[13px] leading-tight transition-colors ${
-                      isActive ? "font-semibold" : "text-foreground/75 group-hover:text-foreground"
+                  <Icon className="w-4 h-4 md:w-5 md:h-5" strokeWidth={1.8} />
+                </span>
+                <span className="md:mt-3 flex flex-col md:items-center text-left md:text-center">
+                  <span className={`text-[10px] font-mono leading-none ${isActive ? "text-primary-foreground/70 md:text-copper" : "text-muted-foreground"}`}>{s.number}</span>
+                  <span
+                    className={`font-serif text-[15px] md:text-lg leading-tight mt-0.5 whitespace-nowrap ${
+                      isActive ? "text-primary-foreground md:text-foreground font-semibold" : "text-foreground/80 group-hover:text-foreground"
                     }`}
-                    style={isActive ? { color: `hsl(${s.hue} 55% 28%)` } : undefined}
                   >
                     {s.title}
-                  </h3>
-                </div>
-                {isActive && (
-                  <div
-                    className="mt-1 w-8 h-0.5 rounded-full"
-                    style={{ background: `hsl(${s.hue} 55% 45%)` }}
-                  />
-                )}
+                  </span>
+                  <span className="hidden md:block text-xs text-muted-foreground leading-snug mt-1 max-w-[16ch] lg:max-w-[22ch]">{s.tagline}</span>
+                </span>
               </button>
             );
           })}
@@ -339,111 +355,66 @@ export default function OverviewJourney({ controls }: { controls: Control[] }) {
       </div>
 
       {/* Active stage detail */}
-      <div
-        key={active.id}
-        className="mt-4 md:mt-6 rounded-xl border bg-card shadow-sm overflow-hidden animate-fade-up"
-        style={{
-          borderColor: `hsl(${active.hue} 40% 80%)`,
-          animationDuration: "350ms",
-        }}
-      >
-        {/* Header band */}
-        <div
-          className="px-4 md:px-6 py-4 md:py-5 border-b"
-          style={{
-            background: `linear-gradient(135deg, hsl(${active.hue} 40% 96%), hsl(${active.hue} 30% 92%))`,
-            borderColor: `hsl(${active.hue} 40% 85%)`,
-          }}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3 mb-2">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground min-w-0">
-              <span className="shrink-0">Stage {active.number}</span>
-              <span className="shrink-0 hidden sm:inline">·</span>
-              <span className="min-w-0 break-words">{active.tagline}</span>
-            </div>
-            <LevelsOfAIChip stageId={active.id} hue={active.hue} />
-          </div>
-          <h3
-            className="font-serif text-xl md:text-2xl font-semibold leading-tight"
-            style={{ color: `hsl(${active.hue} 55% 25%)` }}
-          >
-            {active.title}
-          </h3>
-          <p className="text-[13px] md:text-sm text-foreground/80 mt-1.5 leading-relaxed max-w-3xl">
-            {active.description}
-          </p>
-        </div>
-
-        {/* Body */}
-        <div className="grid xl:grid-cols-[1fr_260px]">
-          {/* Roles + outcomes */}
-          <div className="p-4 md:p-6 space-y-5">
-            {/* Outcomes */}
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-muted-foreground mb-2">
-                What good looks like
-              </p>
-              <ul className="space-y-1">
-                {active.outcomes.map((o) => (
-                  <li key={o} className="flex items-start gap-2 text-[13px] leading-snug">
-                    <span
-                      className="mt-1.5 w-1 h-1 rounded-full flex-shrink-0"
-                      style={{ background: `hsl(${active.hue} 55% 45%)` }}
-                    />
-                    <span>{o}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Example tools */}
-            {active.tools && active.tools.length > 0 && (
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-muted-foreground mb-2">
-                  Example tools
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {active.tools.map((t) => (
-                    <span
-                      key={t}
-                      className="text-[10.5px] px-2 py-0.5 rounded-full border bg-background/60"
-                      style={{
-                        borderColor: `hsl(${active.hue} 40% 80%)`,
-                        color: `hsl(${active.hue} 50% 28%)`,
-                      }}
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
+      <article key={active.id} className="mt-6 md:mt-10 surface overflow-hidden animate-fade-up" role="tabpanel">
+        <header className="relative px-5 md:px-8 pt-6 md:pt-8 pb-6 border-b border-border bg-gradient-to-br from-card to-secondary/40">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div className="flex items-start gap-4 min-w-0">
+              <span className="hidden sm:flex w-12 h-12 rounded-xl bg-primary text-primary-foreground items-center justify-center shrink-0">
+                <ActiveIcon className="w-6 h-6" strokeWidth={1.7} />
+              </span>
+              <div className="min-w-0">
+                <p className="eyebrow">Stage {active.number} of 0{STAGES.length}</p>
+                <h2 className="font-serif text-3xl md:text-4xl font-semibold leading-tight mt-1.5">{active.title}</h2>
+                <p className="font-serif italic text-lg md:text-xl text-muted-foreground mt-1">{active.tagline}</p>
               </div>
-            )}
+            </div>
+            <LevelsOfAIChip stageId={active.id} />
+          </div>
+          <p className="text-[15px] text-foreground/80 mt-5 leading-relaxed max-w-3xl">{active.description}</p>
+        </header>
 
-            {/* Role lanes */}
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-muted-foreground mb-2">
-                How it splits across roles
-              </p>
-              <div className="grid sm:grid-cols-3 gap-2">
+        <div className="grid lg:grid-cols-[1fr_320px]">
+          <div className="p-5 md:p-8 space-y-8">
+            <div className="grid md:grid-cols-2 gap-8">
+              <section>
+                <h3 className="label-caps mb-3">Outcomes</h3>
+                <ul className="space-y-2.5">
+                  {active.outcomes.map((o) => (
+                    <li key={o} className="flex items-start gap-2.5 text-sm leading-snug">
+                      <span className="mt-0.5 w-4 h-4 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                        <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                      </span>
+                      <span>{o}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              {active.tools && active.tools.length > 0 && (
+                <section>
+                  <h3 className="label-caps mb-3">Example tools</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {active.tools.map((t) => (
+                      <span key={t} className="text-xs px-3 py-1.5 rounded-full border border-border bg-background text-foreground/85">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <section>
+              <h3 className="label-caps mb-3">Work by role</h3>
+              <div className="grid sm:grid-cols-3 gap-3">
                 {active.roles.map((r) => (
-                  <div
-                    key={r.title}
-                    className="rounded-lg border border-border bg-background/60 p-3 flex flex-col"
-                  >
-                    <h4 className="font-serif text-[13px] font-semibold leading-tight">{r.title}</h4>
-                    <p
-                      className="text-[10.5px] mt-0.5 font-medium"
-                      style={{ color: `hsl(${active.hue} 55% 35%)` }}
-                    >
-                      {r.focus}
-                    </p>
-                    <ul className="mt-2 space-y-1 flex-1">
+                  <div key={r.title} className="rounded-xl border border-border bg-background/60 p-4 flex flex-col">
+                    <h4 className="font-serif text-lg font-semibold leading-tight">{r.title}</h4>
+                    <p className="text-xs mt-1 font-medium text-primary">{r.focus}</p>
+                    <ul className="mt-3 space-y-2 flex-1">
                       {r.moves.map((m) => (
-                        <li key={m} className="flex items-start gap-1 text-[11.5px] text-foreground/85 leading-snug">
-                          <ChevronRight
-                            className="w-2.5 h-2.5 mt-0.5 flex-shrink-0"
-                            style={{ color: `hsl(${active.hue} 55% 50%)` }}
-                          />
+                        <li key={m} className="flex items-start gap-2 text-[13px] text-foreground/85 leading-snug">
+                          <ArrowRight className="w-3 h-3 mt-1 flex-shrink-0 text-primary/60" />
                           <span>{m}</span>
                         </li>
                       ))}
@@ -451,35 +422,32 @@ export default function OverviewJourney({ controls }: { controls: Control[] }) {
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
 
-          {/* Sample controls */}
-          <aside
-            className="border-t xl:border-t-0 xl:border-l p-4 md:p-5 bg-background/40"
-            style={{ borderColor: `hsl(${active.hue} 40% 85%)` }}
-          >
-            <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-muted-foreground mb-2">
-              Sample controls
-            </p>
+          <aside className="border-t lg:border-t-0 lg:border-l border-border p-5 md:p-8 bg-secondary/30">
+            <h3 className="label-caps mb-3">Example controls</h3>
             {sampleControls.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic">Switch to the detailed view to explore controls.</p>
+              <p className="text-sm text-muted-foreground">No controls for this stage. Open the detailed framework to see all controls.</p>
             ) : (
-              <ul className="space-y-1.5">
+              <ul className="divide-y divide-border">
                 {sampleControls.map((c) => (
-                  <li key={c.controlId} className="text-[11.5px] leading-snug">
-                    <span className="font-mono text-[9.5px] text-muted-foreground">{c.controlId}</span>
-                    <span className="block text-foreground/85">{c.safeguardTitle}</span>
+                  <li key={c.controlId} className="py-2.5 first:pt-0">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: `hsl(${caColor(c.controlId.split("-")[0])})` }} />
+                      <span className="font-mono text-[10px] text-muted-foreground">{c.controlId}</span>
+                    </span>
+                    <span className="block text-[13px] leading-snug text-foreground/90 mt-0.5">{c.safeguardTitle}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="text-[10px] text-muted-foreground mt-3 italic">
-              Full grid in <span className="font-semibold">Detailed</span> view.
+            <p className="text-xs text-muted-foreground mt-4 pt-4 border-t border-border">
+              See all controls in the <span className="font-medium text-foreground">Detailed framework</span> view.
             </p>
           </aside>
         </div>
-      </div>
+      </article>
     </div>
   );
 }
