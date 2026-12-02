@@ -16,6 +16,11 @@ export default {
       fontFamily: {
         sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
         serif: ['"EB Garamond"', 'Georgia', '"Times New Roman"', 'serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+      },
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+        lift: "var(--shadow-lift)",
       },
       colors: {
         border: "hsl(var(--border))",
@@ -66,6 +71,17 @@ export default {
         "status-green": "hsl(var(--status-green))",
         "accent-orange": "hsl(var(--accent-orange))",
         highlight: "hsl(var(--highlight))",
+        copper: "hsl(var(--copper))",
+        surveyor: "hsl(var(--surveyor))",
+        slate: "hsl(var(--slate))",
+        "evergreen-dark": "hsl(var(--evergreen-dark))",
+        green: {
+          "1": "hsl(var(--green-1))",
+          "2": "hsl(var(--green-2))",
+          "3": "hsl(var(--green-3))",
+          "4": "hsl(var(--green-4))",
+          "5": "hsl(var(--green-5))",
+        },
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",

@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { Search, Download, X, Heart, ExternalLink, ArrowRight, SlidersHorizontal } from "lucide-react";
+import { Search, Download, X, Heart, ExternalLink, SlidersHorizontal, LayoutGrid, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import ControlDetailPanel from "@/components/ControlDetailPanel";
 import MobileControlList from "@/components/MobileControlList";
@@ -15,27 +15,7 @@ import ProductTabs from "@/components/ProductTabs";
 import OverviewJourney from "@/components/OverviewJourney";
 import HowItWorksModal from "@/components/HowItWorksModal";
 import { useIsMobile } from "@/hooks/use-mobile";
-
-const CA_COLORS: Record<string, string> = {
-  STR: "340 65% 47%",
-  SKL: "0 70% 50%",
-  GOV: "25 80% 50%",
-  TEC: "200 50% 42%",
-  TRD: "168 40% 35%",
-  REG: "0 55% 45%",
-  PRC: "45 80% 45%",
-  DAT: "280 40% 45%",
-  OBS: "210 60% 50%",
-  DEP: "150 50% 40%",
-};
-
-const IG_COLORS: Record<string, { text: string; bg: string }> = {
-  IG1: { text: "0 70% 50%", bg: "0 70% 97%" },
-  IG2: { text: "25 80% 50%", bg: "25 80% 97%" },
-  IG3: { text: "200 50% 42%", bg: "200 50% 96%" },
-  IG4: { text: "168 40% 35%", bg: "168 40% 96%" },
-  IG5: { text: "280 40% 45%", bg: "280 40% 96%" },
-};
+import { caColor, igColor, igNumber } from "@/lib/palette";
 
 function useUniqueValues(controls: Control[], key: keyof Control) {
   return useMemo(() => {
@@ -45,9 +25,10 @@ function useUniqueValues(controls: Control[], key: keyof Control) {
   }, [controls, key]);
 }
 
-function ChipFilter({ label, options, selected, onChange }: {
+function ChipFilter({ label, options, selected, onChange, dot }: {
   label: string; options: string[]; selected: Set<string>;
   onChange: (next: Set<string>) => void;
+  dot?: (o: string) => string | undefined;
 }) {
   if (options.length === 0) return null;
   const toggle = (v: string) => {
@@ -56,14 +37,20 @@ function ChipFilter({ label, options, selected, onChange }: {
     onChange(next);
   };
   return (
-    <div className="flex items-center gap-1 flex-wrap">
-      <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground shrink-0">{label}</span>
-      {options.map((o) => (
-        <button key={o} onClick={() => toggle(o)}
-          className={`text-[10px] font-medium px-2 py-0.5 rounded-full border transition-colors ${
-            selected.has(o) ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground border-border hover:border-primary/40"
-          }`}>{o}</button>
-      ))}
+    <div className="flex items-start gap-4">
+      <span className="label-caps w-28 shrink-0 pt-2">{label}</span>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {options.map((o) => {
+          const on = selected.has(o);
+          const color = dot?.(o);
+          return (
+            <button key={o} onClick={() => toggle(o)} aria-pressed={on} className={on ? "chip-on" : "chip-off"}>
+              {color && <span className="w-1.5 h-1.5 rounded-full" style={{ background: on ? "currentColor" : `hsl(${color})` }} />}
+              {o}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -178,109 +165,132 @@ const Index = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse text-muted-foreground">Loading framework…</div>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background">
+        <img src="/brand/lemhi-roundel.png" alt="" className="w-12 h-12 animate-pulse" />
+        <p className="text-sm text-muted-foreground">Loading the framework…</p>
       </div>
     );
   }
 
+  const dismissDetailedTooltip = () => {
+    setShowDetailedTooltip(false);
+    localStorage.setItem("lemhi-detailed-tooltip-seen-v1", "true");
+  };
+  const openContribute = () => {
+    setShowContributeTooltip(false);
+    localStorage.setItem("lemhi-contribute-tooltip-seen-v3", "true");
+    setShowContributeModal(true);
+  };
+  const wide = !isMobile && viewMode === "detailed";
+  const gridCols = `168px repeat(${CONTENT_AREAS.length}, minmax(0, 1fr))`;
+
   return (
-    <div className={`min-h-screen bg-background ${viewMode === "detailed" && !isMobile ? "" : "overflow-x-clip"}`}>
+    <div className={`min-h-screen bg-background ${wide ? "" : "overflow-x-clip"}`}>
       {!signedUp && <WaitlistGate onComplete={() => { markSignedUp(); setShowHowItWorks(true); }} onSkip={markSignedUp} />}
-      <div className={isMobile || viewMode === "overview" ? "" : "min-w-[1200px]"}>
+      <div className={wide ? "min-w-[1200px]" : ""}>
         <ProductTabs active="magic" />
       </div>
 
-      {/* View mode toggle */}
-      <div className={`${isMobile || viewMode === "overview" ? "" : "min-w-[1200px]"} border-b border-border bg-card/60`}>
-        <div className="relative flex items-center justify-center gap-1 px-3 py-2">
-          <div className="inline-flex rounded-full border border-border bg-background p-0.5 shadow-sm">
-            <button
-              onClick={() => setViewMode("overview")}
-              className={`text-xs font-medium px-4 py-1.5 rounded-full transition-all ${
-                viewMode === "overview"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Overview
-            </button>
-            <button
-                onClick={() => {
-                  setViewMode("detailed");
-                  setShowDetailedTooltip(false);
-                  localStorage.setItem("lemhi-detailed-tooltip-seen-v1", "true");
-                }}
-                className={`text-xs font-medium px-4 py-1.5 rounded-full transition-all ${
-                  viewMode === "detailed"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Detailed Framework
-              </button>
+      {/* App bar: product identity and view switch */}
+      <div className={wide ? "min-w-[1200px]" : ""}>
+        <div className={`mx-auto flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 px-4 sm:px-8 pt-5 pb-4 sm:py-5 ${wide ? "max-w-none" : "max-w-6xl"}`}>
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <img src="/brand/lemhi-roundel.png" alt="Lemhi" className="w-9 h-9 shrink-0" />
+            <div className="min-w-0">
+              <p className="font-serif text-xl sm:text-2xl font-semibold leading-none tracking-tight">MAGIC Framework</p>
+              <p className="text-xs text-muted-foreground mt-1 truncate">Managed AI Governance &amp; Implementation Controls</p>
+            </div>
           </div>
 
-          {showDetailedTooltip && (
-            <div
-              className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[min(18rem,calc(100vw-1rem))] bg-card border border-border rounded-xl shadow-2xl p-4 z-50 animate-fade-up"
-              style={{ animationDuration: "300ms" }}
-            >
-              <div className="absolute -top-1.5 left-[75%] -translate-x-1/2 w-3 h-3 bg-card border-l border-t border-border rotate-45" />
-              <div className="flex items-start gap-2 pr-5">
-                <span className="text-lg">🗂️</span>
-                <div>
-                  <p className="text-sm font-semibold">See every control, card by card</p>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Open the Detailed Framework to browse every safeguard and exactly what to do for each.
-                  </p>
-                </div>
-              </div>
+          <div className="relative">
+            <div className="segmented w-full sm:w-auto" role="tablist" aria-label="View">
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDetailedTooltip(false);
-                  localStorage.setItem("lemhi-detailed-tooltip-seen-v1", "true");
-                }}
-                className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
+                role="tab"
+                aria-selected={viewMode === "overview"}
+                data-active={viewMode === "overview"}
+                onClick={() => setViewMode("overview")}
+                className="flex-1 sm:flex-none"
               >
-                <X className="w-3.5 h-3.5" />
+                Overview
+              </button>
+              <button
+                role="tab"
+                aria-selected={viewMode === "detailed"}
+                data-active={viewMode === "detailed"}
+                onClick={() => {
+                  setViewMode("detailed");
+                  dismissDetailedTooltip();
+                }}
+                className="flex-1 sm:flex-none"
+              >
+                Detailed framework
               </button>
             </div>
-          )}
+
+            {showDetailedTooltip && (
+              <div
+                role="status"
+                className="absolute right-0 sm:right-0 left-0 sm:left-auto top-full mt-3 sm:w-80 surface shadow-lift p-4 z-50 animate-fade-up"
+              >
+                <div className="absolute -top-1.5 right-[22%] w-3 h-3 bg-card border-l border-t border-border rotate-45" />
+                <div className="flex items-start gap-3 pr-6">
+                  <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                    <LayoutGrid className="w-4 h-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold">See all controls</p>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      Open the detailed framework to see each safeguard and what to do for it.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={(e) => { e.stopPropagation(); dismissDetailedTooltip(); }}
+                  className="absolute top-2.5 right-2.5 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent"
+                  aria-label="Close"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {viewMode === "overview" ? (
-        <div>
+        <div className="pb-16">
           <OverviewJourney controls={controls} />
           <ContributorsTicker />
         </div>
       ) : isMobile ? (
         <>
-          <header className="sticky top-0 z-30 bg-card border-b border-border px-3 py-2 shadow-sm">
+          <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md border-y border-border px-4 py-3">
             <div className="flex items-center gap-2">
-              <h1 className="text-xs font-serif font-semibold truncate flex-1">MAGIC</h1>
-              <button onClick={() => setShowMobileFilters(true)}
-                className={`p-1.5 rounded-md border transition-colors ${activeFilterCount > 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border"}`}>
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-              </button>
-              <button onClick={() => { setShowContributeTooltip(false); localStorage.setItem("lemhi-contribute-tooltip-seen-v3", "true"); setShowContributeModal(true); }}
-                className="p-1.5 rounded-md border border-border bg-card">
-                <Heart className="w-3.5 h-3.5 text-destructive" />
-              </button>
-            </div>
-            <div className="relative mt-2">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <input type="text" placeholder="Search controls…" value={search} onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-md border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
-            </div>
-            {activeFilterCount > 0 && (
-              <div className="flex items-center gap-2 mt-1.5">
-                <span className="text-[10px] text-muted-foreground">{activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""} active</span>
-                <button onClick={clearAllFilters} className="text-[10px] text-primary flex items-center gap-0.5"><X className="w-3 h-3" /> Clear</button>
+              <div className="relative flex-1">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input type="search" placeholder="Search controls" value={search} onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Search controls"
+                  className="field rounded-full pl-10 pr-4" />
               </div>
-            )}
+              <button onClick={() => setShowMobileFilters(true)} aria-label="Filters"
+                className={`icon-btn relative w-11 h-11 ${activeFilterCount > 0 ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90" : ""}`}>
+                <SlidersHorizontal className="w-4 h-4" />
+                {activeFilterCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-card text-primary text-[10px] font-semibold border border-primary flex items-center justify-center">{activeFilterCount}</span>
+                )}
+              </button>
+              <button onClick={openContribute} aria-label="Contribute" className="icon-btn w-11 h-11">
+                <Heart className="w-4 h-4 text-primary" />
+              </button>
+            </div>
+            <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
+              <span>{filteredControls.length} of {controls.length} controls</span>
+              {activeFilterCount > 0 && (
+                <button onClick={clearAllFilters} className="inline-flex items-center gap-1 font-medium text-primary">
+                  <X className="w-3 h-3" /> Clear {activeFilterCount} filter{activeFilterCount > 1 ? "s" : ""}
+                </button>
+              )}
+            </div>
           </header>
 
           <MobileControlList controls={filteredControls} onSelect={setActiveControl} />
@@ -300,56 +310,61 @@ const Index = () => {
         </>
       ) : (
         <>
-          <header className="sticky top-0 z-30 bg-card border-b border-border px-4 py-1.5 flex items-center gap-3 shadow-sm min-w-[1200px]">
-            <h1 className="text-sm font-serif font-semibold mr-3 hidden sm:block">MAGIC — Managed AI Governance & Implementation Controls</h1>
-            <div className="relative flex-1 max-w-xs">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <input type="text" placeholder="Search controls…" value={search} onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-md border border-input bg-background text-xs focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
+          <header className="sticky top-0 z-30 h-14 bg-background/85 backdrop-blur-md border-y border-border px-8 flex items-center gap-3 min-w-[1200px]">
+            <div className="relative w-80">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input type="search" placeholder="Search controls" value={search} onChange={(e) => setSearch(e.target.value)}
+                aria-label="Search controls"
+                className="field rounded-full pl-10 pr-4 min-h-[2.25rem]" />
             </div>
 
-            <button onClick={() => setShowFilters((v) => !v)}
-              className={`text-xs font-medium px-2.5 py-1.5 rounded-md border transition-colors active:scale-95 ${
-                showFilters || activeFilterCount > 0 ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:bg-muted"
-              }`}>
-              Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
+            <button onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}
+              className={showFilters || activeFilterCount > 0 ? "btn-primary" : "btn-secondary"}>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              Filters{activeFilterCount > 0 && ` · ${activeFilterCount}`}
             </button>
 
             {activeFilterCount > 0 && (
-              <button onClick={clearAllFilters} className="text-[10px] text-muted-foreground hover:text-foreground flex items-center gap-0.5">
-                <X className="w-3 h-3" /> Clear
+              <button onClick={clearAllFilters} className="btn-ghost px-3">
+                <X className="w-3.5 h-3.5" /> Clear
               </button>
             )}
 
-            <button onClick={handleDownloadXlsx}
-              className="text-xs font-medium px-2.5 py-1.5 rounded-md border border-border bg-card hover:bg-muted transition-colors active:scale-95 ml-auto" title="Download XLSX">
-              <Download className="w-3.5 h-3.5 inline -mt-0.5 mr-1" />XLSX
+            <span className="text-xs text-muted-foreground ml-2">
+              {filteredControls.length === controls.length
+                ? `${controls.length} controls`
+                : `${filteredControls.length} of ${controls.length} controls`}
+            </span>
+
+            <button onClick={handleDownloadXlsx} className="btn-secondary ml-auto" title="Download the framework as an Excel file">
+              <Download className="w-3.5 h-3.5" /> Download XLSX
             </button>
 
             <div className="relative">
-              <button onClick={() => { setShowContributeTooltip(false); localStorage.setItem("lemhi-contribute-tooltip-seen-v3", "true"); setShowContributeModal(true); }}
-                className="text-xs font-medium px-2.5 py-1.5 rounded-md border border-border bg-card hover:bg-muted transition-colors active:scale-95 flex items-center gap-1">
-                <Heart className="w-3.5 h-3.5 text-destructive" /> Contribute
+              <button onClick={openContribute} className="btn-secondary">
+                <Heart className="w-3.5 h-3.5 text-primary" /> Contribute
               </button>
 
               {showContributeTooltip && (
-                <div className="absolute right-0 top-full mt-2 w-72 bg-card border border-border rounded-xl shadow-2xl p-4 z-50 animate-fade-up" style={{ animationDuration: "300ms" }}>
-                  <div className="absolute -top-1.5 right-4 w-3 h-3 bg-card border-l border-t border-border rotate-45" />
-                  <div className="flex items-start gap-2 mb-2">
-                    <span className="text-lg">🤝</span>
+                <div role="status" className="absolute right-0 top-full mt-3 w-80 surface shadow-lift p-4 z-50 animate-fade-up">
+                  <div className="absolute -top-1.5 right-6 w-3 h-3 bg-card border-l border-t border-border rotate-45" />
+                  <div className="flex items-start gap-3 pr-6">
+                    <span className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                      <Users className="w-4 h-4" />
+                    </span>
                     <div>
-                      <p className="text-sm font-semibold">This is a community project!</p>
+                      <p className="text-sm font-semibold">This is a community project</p>
                       <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                        The MAGIC Framework is open source. You can review, improve, and suggest changes to help MSPs and advisors worldwide.
+                        The MAGIC Framework is open source. Read the controls and suggest changes for MSPs and advisors.
                       </p>
+                      <a href="https://github.com/LemhiCo/MSP-AI-Framework/" target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline mt-2.5">
+                        <ExternalLink className="w-3 h-3" /> Open on GitHub
+                      </a>
                     </div>
                   </div>
-                  <a href="https://github.com/LemhiCo/MSP-AI-Framework/" target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs text-primary hover:underline mt-2">
-                    <ExternalLink className="w-3 h-3" /> View on GitHub
-                  </a>
                   <button onClick={(e) => { e.stopPropagation(); setShowContributeTooltip(false); localStorage.setItem("lemhi-contribute-tooltip-seen-v3", "true"); }}
-                    className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
+                    className="absolute top-2.5 right-2.5 p-1 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent" aria-label="Close">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -357,65 +372,64 @@ const Index = () => {
             </div>
           </header>
 
-          {/* Filter Panel */}
+          {/* Filter panel */}
           {showFilters && (
-            <div className="bg-card border-b border-border px-4 py-3 space-y-2 min-w-[1200px] shadow-sm">
-              <ChipFilter label="Content Area" options={CONTENT_AREAS.map(ca => ca.id)} selected={contentAreaFilter} onChange={setContentAreaFilter} />
+            <div className="bg-card/70 backdrop-blur border-b border-border px-8 py-4 space-y-3 min-w-[1200px] animate-fade-up">
+              <ChipFilter label="Content area" options={CONTENT_AREAS.map(ca => ca.id)} selected={contentAreaFilter} onChange={setContentAreaFilter} dot={caColor} />
               <ChipFilter label="Lifecycle" options={[...LIFECYCLE_TRIGGERS]} selected={lifecycleFilter} onChange={setLifecycleFilter} />
-              
             </div>
           )}
 
-          {/* Kanban Board */}
-          <div className="min-w-[1200px]">
-            <div className="sticky top-[37px] z-20 bg-background border-b border-border grid" style={{ gridTemplateColumns: `140px repeat(${CONTENT_AREAS.length},1fr)` }}>
-              <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-end" />
-              {CONTENT_AREAS.map((ca) => (
-                <div key={ca.id} className="px-2 py-1.5 border-l border-border">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: `hsl(${CA_COLORS[ca.id] || "0 0% 50%"})` }} />
-                    <span className="text-xs font-bold truncate">{ca.id}</span>
-                  </div>
-                  <p className="text-[10px] text-muted-foreground leading-tight mt-0.5 truncate">{ca.name}</p>
+          {/* Matrix: implementation guards (rows) by content areas (columns) */}
+          <div className="min-w-[1200px] px-8 pt-6 pb-20">
+            <div className="surface overflow-clip">
+              <div className="sticky top-14 z-20 grid bg-card/95 backdrop-blur border-b border-border" style={{ gridTemplateColumns: gridCols }}>
+                <div className="px-4 py-3 flex items-end">
+                  <span className="label-caps">Guard</span>
                 </div>
-              ))}
-            </div>
+                {CONTENT_AREAS.map((ca) => (
+                  <div key={ca.id} className="px-3 py-3 border-l border-border min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: `hsl(${caColor(ca.id)})` }} />
+                      <span className="text-xs font-semibold tracking-wide">{ca.id}</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-tight mt-1 line-clamp-2" title={ca.name}>{ca.name}</p>
+                  </div>
+                ))}
+              </div>
 
-            {IG_LEVELS.map((ig) => {
-              const meta = IG_META[ig];
-              const colors = IG_COLORS[ig] || { text: "0 0% 50%", bg: "0 0% 97%" };
-              return (
-                <div key={ig} className="grid border-b border-border" style={{ gridTemplateColumns: `140px repeat(${CONTENT_AREAS.length},1fr)` }}>
-                  <div className="px-3 py-3 flex flex-col justify-start sticky left-0 z-10" style={{ background: `hsl(${colors.bg})` }}>
-                    <span className="text-xs font-bold" style={{ color: `hsl(${colors.text})` }}>{meta?.label || ig}</span>
-                    <span className="text-[9px] text-muted-foreground leading-tight mt-0.5">{meta?.sub}</span>
+              {IG_LEVELS.map((ig) => {
+                const meta = IG_META[ig];
+                const colors = igColor(ig);
+                return (
+                  <div key={ig} className="grid border-b border-border last:border-b-0" style={{ gridTemplateColumns: gridCols }}>
+                    <div className="relative px-4 py-4 flex flex-col justify-start" style={{ background: `hsl(${colors.tint})` }}>
+                      <span className="absolute left-0 top-0 bottom-0 w-1" style={{ background: `hsl(${colors.solid})` }} />
+                      <span className="font-serif text-3xl font-semibold leading-none" style={{ color: `hsl(${colors.text})` }}>{igNumber(ig)}</span>
+                      <span className="text-[13px] font-semibold leading-tight mt-2" style={{ color: `hsl(${colors.text})` }}>{meta?.name || ig}</span>
+                      <span className="text-[11px] text-muted-foreground leading-snug mt-1">{meta?.sub}</span>
+                    </div>
+                    {CONTENT_AREAS.map((ca) => {
+                      const items = grid[ca.id]?.[ig] || [];
+                      return (
+                        <div key={`${ca.id}-${ig}`} className="border-l border-border p-2 space-y-1.5 min-w-0">
+                          {items.map((c) => (
+                            <button key={c.controlId} onClick={() => setActiveControl(c)}
+                              className="group w-full rounded-lg border border-border bg-card text-left px-2.5 py-2 transition-all hover:border-primary/40 hover:shadow-soft hover:-translate-y-px active:translate-y-0">
+                              <span className="text-[12px] leading-snug block text-foreground/90 group-hover:text-foreground">{c.safeguardTitle}</span>
+                              <span className="text-[10px] font-mono text-muted-foreground block mt-1">{c.controlId}</span>
+                            </button>
+                          ))}
+                          {items.length === 0 && (
+                            <div className="h-full min-h-[2.5rem] rounded-lg border border-dashed border-border/80" aria-hidden="true" />
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                  {CONTENT_AREAS.map((ca) => {
-                    const items = grid[ca.id]?.[ig] || [];
-                    return (
-                      <div key={`${ca.id}-${ig}`} className="border-l border-border px-1.5 py-1.5 space-y-1 bg-card/50">
-                        {items.map((c) => (
-                          <button key={c.controlId} onClick={() => setActiveControl(c)}
-                            className="w-full rounded-md border text-[11px] transition-all text-left px-1.5 py-1.5 hover:shadow-md active:scale-[0.97] cursor-pointer bg-card border-border hover:border-primary/40">
-                            <div className="flex items-start gap-1.5">
-                              <div className="flex-1 min-w-0">
-                                <span className="leading-tight block">{c.safeguardTitle}</span>
-                                <div className="flex items-center gap-1 mt-0.5">
-                                  <span className="text-[9px] font-mono text-muted-foreground">{c.controlId}</span>
-                                </div>
-                              </div>
-                            </div>
-                          </button>
-                        ))}
-                        {items.length === 0 && (
-                          <div className="text-[10px] text-muted-foreground italic px-1 py-2">—</div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           {activeControl && <ControlDetailPanel control={activeControl} onClose={() => setActiveControl(null)} />}
@@ -424,11 +438,11 @@ const Index = () => {
 
       {viewMode === "detailed" && <ContributorsTicker />}
 
-      <MarkdownModal src="/data/contributor.md" open={showContributeModal} onClose={() => setShowContributeModal(false)} icon="🤝" title="Contributing to MAGIC"
-        cta={{ label: "Start Contributing", to: "/admin" }} />
+      <MarkdownModal src="/data/contributor.md" open={showContributeModal} onClose={() => setShowContributeModal(false)} title="Contribute to MAGIC"
+        cta={{ label: "Start a change", to: "/admin" }} />
 
-      <MarkdownModal src="/data/magic.md" open={showMagicModal} onClose={() => setShowMagicModal(false)} icon="✦" title="MAGIC Framework"
-        cta={{ label: "View on GitHub", href: "https://github.com/LemhiCo/MSP-AI-Framework/" }} />
+      <MarkdownModal src="/data/magic.md" open={showMagicModal} onClose={() => setShowMagicModal(false)} title="MAGIC Framework"
+        cta={{ label: "Open on GitHub", href: "https://github.com/LemhiCo/MSP-AI-Framework/" }} />
 
       <HowItWorksModal
         open={showHowItWorks}

@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 type Property = { name: string; url: string; description: string };
@@ -36,34 +36,37 @@ export default function ProductTabs({ active = "magic" }: { active?: string }) {
   });
 
   return (
-    <nav className="w-full bg-white border-b border-border relative z-50 overflow-hidden">
-      <div className="flex items-center justify-end gap-4 sm:gap-8 px-4 sm:px-8 flex-nowrap whitespace-nowrap">
-        {orderedTabs.map((t) => {
-          const tabHost = hostOf(t.url);
-          const isActive = currentHost
-            ? tabHost === currentHost
-            : t.name.toLowerCase().includes(active.toLowerCase());
-          return (
-            <div key={t.url} className="relative group">
-              <a
-                href={t.url}
-                target={isActive ? undefined : "_blank"}
-                rel={isActive ? undefined : "noopener noreferrer"}
-                className={`inline-flex items-center gap-1.5 text-sm font-semibold py-3 border-b-2 -mb-px whitespace-nowrap transition-colors text-primary ${
-                  isActive
-                    ? "border-primary"
-                    : "border-transparent opacity-70 hover:opacity-100"
-                }`}
-              >
-                <span>{t.name}</span>
-                {!isActive && <ExternalLink className="w-3 h-3 opacity-70" />}
-              </a>
-              <div className="pointer-events-none absolute left-0 top-full mt-1 w-72 rounded-md border border-border bg-card text-foreground text-xs leading-relaxed shadow-xl px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity z-[100]">
-                {t.description}
+    <nav aria-label="Lemhi sites" className="w-full relative z-50">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        <div className="flex items-center justify-start sm:justify-center gap-6 sm:gap-8 overflow-x-auto sm:overflow-visible scrollbar-none whitespace-nowrap border-b border-border">
+          {orderedTabs.map((t) => {
+            const tabHost = hostOf(t.url);
+            const isActive = currentHost
+              ? tabHost === currentHost
+              : t.name.toLowerCase().includes(active.toLowerCase());
+            return (
+              <div key={t.url} className="relative group shrink-0">
+                <a
+                  href={t.url}
+                  target={isActive ? undefined : "_blank"}
+                  rel={isActive ? undefined : "noopener noreferrer"}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`inline-flex items-center gap-1 py-4 text-[11px] font-medium uppercase tracking-[0.18em] border-b -mb-px transition-colors ${
+                    isActive
+                      ? "border-foreground text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span>{t.name}</span>
+                  {!isActive && <ArrowUpRight className="w-3 h-3 opacity-60" aria-hidden="true" />}
+                </a>
+                <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 w-72 rounded-xl border border-border bg-card text-foreground text-xs leading-relaxed shadow-lift px-3.5 py-2.5 opacity-0 group-hover:opacity-100 transition-opacity z-[100] hidden sm:block whitespace-normal">
+                  {t.description}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

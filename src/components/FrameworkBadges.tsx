@@ -1,4 +1,5 @@
 import { type Control, CONTENT_AREAS, IG_LEVELS, IG_META } from "@/lib/csv-loader";
+import { caColor } from "@/lib/palette";
 
 interface IGBadgeProps {
   ig: string;
@@ -25,8 +26,9 @@ export function ContentAreaDot({ prefix }: { prefix: string }) {
   if (!ca) return null;
   return (
     <span
-      className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-      style={{ background: `hsl(${ca.color})` }}
+      className="inline-block w-2 h-2 rounded-full flex-shrink-0"
+      style={{ background: `hsl(${caColor(ca.id)})` }}
+      aria-hidden="true"
     />
   );
 }
